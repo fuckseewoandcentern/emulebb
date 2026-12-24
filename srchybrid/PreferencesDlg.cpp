@@ -54,6 +54,8 @@ CPreferencesDlg::CPreferencesDlg()
 	m_wndScheduler.m_psp.dwFlags &= ~PSP_HASHELP;
 	m_wndProxy.m_psp.dwFlags &= ~PSP_HASHELP;
 	m_wndMessages.m_psp.dwFlags &= ~PSP_HASHELP;
+	m_wndXtreme.m_psp.dwFlags &= ~PSP_HASHELP;
+	m_wndXtreme2.m_psp.dwFlags &= ~PSP_HASHELP;
 #ifdef _DEBUG
 	m_wndDebug.m_psp.dwFlags &= ~PSP_HASHELP;
 #endif
@@ -73,6 +75,8 @@ CPreferencesDlg::CPreferencesDlg()
 	CTreePropSheet::SetPageIcon(&m_wndWebServer, _T("WEB"));
 	CTreePropSheet::SetPageIcon(&m_wndTweaks, _T("TWEAK"));
 	CTreePropSheet::SetPageIcon(&m_wndMessages, _T("MESSAGES"));
+	CTreePropSheet::SetPageIcon(&m_wndXtreme, _T("TWEAK"));
+	CTreePropSheet::SetPageIcon(&m_wndXtreme2, _T("SECURITY"));
 #ifdef _DEBUG
 	CTreePropSheet::SetPageIcon(&m_wndDebug, _T("Preferences"));
 #endif
@@ -91,6 +95,8 @@ CPreferencesDlg::CPreferencesDlg()
 	AddPage(&m_wndSecurity);
 	AddPage(&m_wndScheduler);
 	AddPage(&m_wndWebServer);
+	AddPage(&m_wndXtreme);
+	AddPage(&m_wndXtreme2);
 	AddPage(&m_wndTweaks);
 #ifdef _DEBUG
 	AddPage(&m_wndDebug);
@@ -164,6 +170,8 @@ void CPreferencesDlg::Localize()
 	m_wndScheduler.Localize();
 	m_wndProxy.Localize();
 	m_wndMessages.Localize();
+	m_wndXtreme.Localize();
+	m_wndXtreme2.Localize();
 
 	if (GetPageTreeControl()) {
 		static const UINT uids[15] =
@@ -174,10 +182,13 @@ void CPreferencesDlg::Localize()
 		};
 
 		int c;
-		for (c = 0; c < (int)_countof(uids); ++c)
+		for (c = 0; c < 14; ++c)
 			LocalizeItemText(c, uids[c]);
+		GetPageTreeControl()->SetItemText(GetPageTreeItem(14), _T("Xtreme"));
+		GetPageTreeControl()->SetItemText(GetPageTreeItem(15), _T("Xtreme II"));
+		LocalizeItemText(16, IDS_PW_TWEAK);
 #ifdef _DEBUG
-		GetPageTreeControl()->SetItemText(GetPageTreeItem(c), _T("Debug"));
+		GetPageTreeControl()->SetItemText(GetPageTreeItem(17), _T("Debug"));
 #endif
 	}
 

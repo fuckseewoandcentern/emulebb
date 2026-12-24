@@ -1279,6 +1279,7 @@ CemuleApp::CemuleApp(LPCTSTR lpszAppName)
 	, m_strStartupErrorLogPath()
 	, m_bGuardClipboardPrompt()
 	, m_bAutoStart()
+	, m_bBitCometHostMode()
 	, m_bStartupBindBlocked()
 	, m_bStartupComplete()
 	, m_bStartupErrorLogOpened()
@@ -1642,8 +1643,12 @@ BOOL CemuleApp::InitInstance()
 	AfxOleInit();
 	DetectWin32LongPathsSupportAtStartup();
 
-	if (ProcessCommandline(commandLine))
+	m_bBitCometHostMode = commandLine.bBitCometHostMode;
+	if (ProcessCommandline(commandLine)) {
+		if (m_bBitCometHostMode)
+			SignalBitCometPluginHostCreated();
 		return FALSE;
+	}
 
 	///////////////////////////////////////////////////////////////////////////
 	// Common Controls initialization
@@ -1703,6 +1708,11 @@ BOOL CemuleApp::InitInstance()
 	// create & initialize all the important stuff
 	UpdateEarlyStartupProgress(6, IDS_STARTUP_PROGRESS_STARTING, IDS_STARTUP_PROGRESS_PREPARING);
 	thePrefs.Init();
+	if (commandLine.bHasBitCometTcpPort)
+		thePrefs.port = commandLine.uBitCometTcpPort;
+	if (commandLine.bHasBitCometUdpPort)
+		thePrefs.udpport = commandLine.uBitCometUdpPort;
+	::SetPriorityClass(::GetCurrentProcess(), thePrefs.GetXtremeProcessPriority());
 	UpdateEarlyStartupProgress(10, IDS_STARTUP_PROGRESS_STARTING_SERVICES, IDS_STARTUP_PROGRESS_QUEUING_STAGES);
 	RefreshStartupBindBlockState();
 	theStats.Init();
@@ -1773,6 +1783,8 @@ BOOL CemuleApp::InitInstance()
 	AppendStartupDiagnosticsLine(_T("Construct CemuleDlg"), GetStartupDiagnosticsElapsedUs(ullPhaseStart));
 #endif
 	m_pMainWnd = emuledlg;
+	if (m_bBitCometHostMode)
+		SignalBitCometPluginHostCreated();
 	// Barry - Auto-take ed2k links
 	if (thePrefs.AutoTakeED2KLinks())
 		Ask4RegFix(false, true, false);
@@ -2548,7 +2560,10 @@ bool CemuleApp::ProcessCommandline(const AppCommandLineSeams::SParseResult &rCom
 	// NOTE: This will not prevent from some other application using that port!
 	UINT uTcpPort = GetProfileInt(_T("eMule"), _T("Port"), DEFAULT_TCP_PORT_OLD);
 	CString strMutextName;
-	strMutextName.Format(_T("%s:%u"), EMULE_GUID, uTcpPort);
+	if (rCommandLine.bBitCometHostMode)
+		strMutextName = _T("eMuleBB-BitCometPluginHost");
+	else
+		strMutextName.Format(_T("%s:%u"), EMULE_GUID, uTcpPort);
 	m_hMutexOneInstance = CreateMutex(NULL, FALSE, strMutextName);
 	const DWORD dwMutexLastError = ::GetLastError();
 
@@ -2620,6 +2635,15 @@ BOOL CALLBACK CemuleApp::SearchEmuleWindow(HWND hWnd, LPARAM lParam) noexcept
 	return TRUE;
 }
 
+
+void CemuleApp::SignalBitCometPluginHostCreated()
+{
+	HANDLE hEvent = ::CreateEvent(NULL, FALSE, FALSE, _T("BitCometPluginHostProcessCreated"));
+	if (hEvent != NULL) {
+		::SetEvent(hEvent);
+		::CloseHandle(hEvent);
+	}
+}
 
 void CemuleApp::UpdateReceivedBytes(uint32 bytesToAdd)
 {

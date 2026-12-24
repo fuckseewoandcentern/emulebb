@@ -344,6 +344,8 @@
     <ClCompile Include="PPgServer.cpp" />
     <ClCompile Include="PPgStats.cpp" />
     <ClCompile Include="PPgTweaks.cpp" />
+    <ClCompile Include="PPgXtreme.cpp" />
+    <ClCompile Include="PPgXtreme2.cpp" />
     <ClCompile Include="PPgWebServer.cpp" />
     <ClCompile Include="Preferences.cpp" />
     <ClCompile Include="PreferencesDlg.cpp" />
@@ -681,6 +683,8 @@
     <ClInclude Include="PPgServer.h" />
     <ClInclude Include="PPgStats.h" />
     <ClInclude Include="PPgTweaks.h" />
+    <ClInclude Include="PPgXtreme.h" />
+    <ClInclude Include="PPgXtreme2.h" />
     <ClInclude Include="PPgWebServer.h" />
     <ClInclude Include="PreferenceIniMap.h" />
     <ClInclude Include="Preferences.h" />
