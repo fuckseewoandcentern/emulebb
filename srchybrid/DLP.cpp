@@ -174,8 +174,10 @@ bool CDLP::IsBitCometIdentity(LPCTSTR pszModVersion, LPCTSTR pszUsername, LPCTST
 {
 	return ContainsNoCase(pszModVersion, _T("BitComet"))
 		|| ContainsNoCase(pszModVersion, _T("FreeCD"))
+		|| ContainsNoCase(pszModVersion, _T("bcplugin"))
 		|| ContainsNoCase(pszUsername, _T("BitComet"))
-		|| ContainsNoCase(pszClientSoftware, _T("BitComet"));
+		|| ContainsNoCase(pszClientSoftware, _T("BitComet"))
+		|| ContainsNoCase(pszClientSoftware, _T("bcplugin"));
 }
 
 LPCTSTR CDLP::BuiltinHardMod(LPCTSTR pszModVersion, LPCTSTR pszClientVersion)
@@ -187,7 +189,8 @@ LPCTSTR CDLP::BuiltinHardMod(LPCTSTR pszModVersion, LPCTSTR pszClientVersion)
 
 	if (ContainsNoCase(pszModVersion, _T("FreeCD")))
 		return _T("BitComet");
-	if (ContainsNoCase(pszModVersion, _T("BitComet")))
+	if (ContainsNoCase(pszModVersion, _T("BitComet"))
+		|| ContainsNoCase(pszModVersion, _T("bcplugin")))
 		return _T("BitComet");
 	if (ContainsNoCase(pszModVersion, _T("Applejuice"))
 		|| ContainsNoCase(pszModVersion, _T("Apple Juice")))
