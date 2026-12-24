@@ -549,6 +549,38 @@ public:
 	static bool		m_bCreditSystem;
 	static bool		m_bDlpEnabled;
 	static bool		m_bBitCometSupport;
+	static bool		m_bAntiLeecherBadHello;
+	static bool		m_bAntiLeecherSnafu;
+	static bool		m_bAntiGhost;
+	static bool		m_bAntiLeecherMod;
+	static bool		m_bAntiLeecherName;
+	static bool		m_bAntiLeecherThief;
+	static bool		m_bAntiLeecherSpammer;
+	static bool		m_bAntiLeecherXsExploiter;
+	static bool		m_bAntiLeecherEmcrypt;
+	static bool		m_bAntiLeecherUserhash;
+	static bool		m_bAntiLeecherCommunityReduce;
+	static bool		m_bAntiLeecherThiefReduce;
+	static bool		m_bXtremeMultiQueue;
+	static bool		m_bXtremeOpenMoreSlots;
+	static bool		m_bXtremeNafcFullControl;
+	static bool		m_bXtreme13Ratio;
+	static bool		m_bXtremeDoubleSendSize;
+	static bool		m_bXtremeDropBlockingSockets;
+	static bool		m_bXtremeReleaseSlot;
+	static bool		m_bXtremeAdvancedUploadPrio;
+	static bool		m_bXtremeAutoUpdateIpFilter;
+	static bool		m_bXtremeShowBlockingRatio;
+	static bool		m_bXtremeRetryConnectionAttempts;
+	static bool		m_bXtremeShowActiveDownloadsBold;
+	static bool		m_bXtremeNarrowFont;
+	static bool		m_bXtremeAdditionalGraph;
+	static bool		m_bXtremeFunnyNick;
+	static UINT		m_uXtremeSendBufferSize;
+	static UINT		m_uXtremeMtu;
+	static UINT		m_uXtremeChunkChooser;
+	static UINT		m_uXtremeDatarateSamples;
+	static DWORD	m_dwXtremeProcessPriority;
 
 	static bool		log2disk;
 	static bool		debug2disk;
@@ -1676,6 +1708,70 @@ public:
 	static void		SetDlpEnabled(bool bEnabled)		{ m_bDlpEnabled = bEnabled; }
 	static bool		IsBitCometSupportEnabled()			{ return m_bBitCometSupport; }
 	static void		SetBitCometSupportEnabled(bool bEnabled) { m_bBitCometSupport = bEnabled; }
+	static bool		GetAntiLeecherBadHello() { return m_bAntiLeecherBadHello; }
+	static void		SetAntiLeecherBadHello(bool b) { m_bAntiLeecherBadHello = b; }
+	static bool		GetAntiLeecherSnafu() { return m_bAntiLeecherSnafu; }
+	static void		SetAntiLeecherSnafu(bool b) { m_bAntiLeecherSnafu = b; }
+	static bool		GetAntiGhost() { return m_bAntiGhost; }
+	static void		SetAntiGhost(bool b) { m_bAntiGhost = b; }
+	static bool		GetAntiLeecherMod() { return m_bAntiLeecherMod; }
+	static void		SetAntiLeecherMod(bool b) { m_bAntiLeecherMod = b; }
+	static bool		GetAntiLeecherName() { return m_bAntiLeecherName; }
+	static void		SetAntiLeecherName(bool b) { m_bAntiLeecherName = b; }
+	static bool		GetAntiLeecherThief() { return m_bAntiLeecherThief; }
+	static void		SetAntiLeecherThief(bool b) { m_bAntiLeecherThief = b; }
+	static bool		GetAntiLeecherSpammer() { return m_bAntiLeecherSpammer; }
+	static void		SetAntiLeecherSpammer(bool b) { m_bAntiLeecherSpammer = b; }
+	static bool		GetAntiLeecherXsExploiter() { return m_bAntiLeecherXsExploiter; }
+	static void		SetAntiLeecherXsExploiter(bool b) { m_bAntiLeecherXsExploiter = b; }
+	static bool		GetAntiLeecherEmcrypt() { return m_bAntiLeecherEmcrypt; }
+	static void		SetAntiLeecherEmcrypt(bool b) { m_bAntiLeecherEmcrypt = b; }
+	static bool		GetAntiLeecherUserhash() { return m_bAntiLeecherUserhash; }
+	static void		SetAntiLeecherUserhash(bool b) { m_bAntiLeecherUserhash = b; }
+	static bool		GetAntiLeecherCommunityReduce() { return m_bAntiLeecherCommunityReduce; }
+	static void		SetAntiLeecherCommunityReduce(bool b) { m_bAntiLeecherCommunityReduce = b; }
+	static bool		GetAntiLeecherThiefReduce() { return m_bAntiLeecherThiefReduce; }
+	static void		SetAntiLeecherThiefReduce(bool b) { m_bAntiLeecherThiefReduce = b; }
+	static bool		GetXtremeMultiQueue() { return m_bXtremeMultiQueue; }
+	static void		SetXtremeMultiQueue(bool b) { m_bXtremeMultiQueue = b; }
+	static bool		GetXtremeOpenMoreSlots() { return m_bXtremeOpenMoreSlots; }
+	static void		SetXtremeOpenMoreSlots(bool b) { m_bXtremeOpenMoreSlots = b; }
+	static bool		GetXtremeNafcFullControl() { return m_bXtremeNafcFullControl; }
+	static void		SetXtremeNafcFullControl(bool b) { m_bXtremeNafcFullControl = b; }
+	static bool		GetXtreme13Ratio() { return m_bXtreme13Ratio; }
+	static void		SetXtreme13Ratio(bool b) { m_bXtreme13Ratio = b; }
+	static bool		GetXtremeDoubleSendSize() { return m_bXtremeDoubleSendSize; }
+	static void		SetXtremeDoubleSendSize(bool b) { m_bXtremeDoubleSendSize = b; }
+	static bool		GetXtremeDropBlockingSockets() { return m_bXtremeDropBlockingSockets; }
+	static void		SetXtremeDropBlockingSockets(bool b) { m_bXtremeDropBlockingSockets = b; }
+	static bool		GetXtremeReleaseSlot() { return m_bXtremeReleaseSlot; }
+	static void		SetXtremeReleaseSlot(bool b) { m_bXtremeReleaseSlot = b; }
+	static bool		GetXtremeAdvancedUploadPrio() { return m_bXtremeAdvancedUploadPrio; }
+	static void		SetXtremeAdvancedUploadPrio(bool b) { m_bXtremeAdvancedUploadPrio = b; }
+	static bool		GetXtremeAutoUpdateIpFilter() { return m_bXtremeAutoUpdateIpFilter; }
+	static void		SetXtremeAutoUpdateIpFilter(bool b) { m_bXtremeAutoUpdateIpFilter = b; }
+	static bool		GetXtremeShowBlockingRatio() { return m_bXtremeShowBlockingRatio; }
+	static void		SetXtremeShowBlockingRatio(bool b) { m_bXtremeShowBlockingRatio = b; }
+	static bool		GetXtremeRetryConnectionAttempts() { return m_bXtremeRetryConnectionAttempts; }
+	static void		SetXtremeRetryConnectionAttempts(bool b) { m_bXtremeRetryConnectionAttempts = b; }
+	static bool		GetXtremeShowActiveDownloadsBold() { return m_bXtremeShowActiveDownloadsBold; }
+	static void		SetXtremeShowActiveDownloadsBold(bool b) { m_bXtremeShowActiveDownloadsBold = b; }
+	static bool		GetXtremeNarrowFont() { return m_bXtremeNarrowFont; }
+	static void		SetXtremeNarrowFont(bool b) { m_bXtremeNarrowFont = b; }
+	static bool		GetXtremeAdditionalGraph() { return m_bXtremeAdditionalGraph; }
+	static void		SetXtremeAdditionalGraph(bool b) { m_bXtremeAdditionalGraph = b; }
+	static bool		GetXtremeFunnyNick() { return m_bXtremeFunnyNick; }
+	static void		SetXtremeFunnyNick(bool b) { m_bXtremeFunnyNick = b; }
+	static UINT		GetXtremeSendBufferSize() { return m_uXtremeSendBufferSize; }
+	static void		SetXtremeSendBufferSize(UINT u) { m_uXtremeSendBufferSize = u; }
+	static UINT		GetXtremeMtu() { return m_uXtremeMtu; }
+	static void		SetXtremeMtu(UINT u) { m_uXtremeMtu = u == 0 ? 1300 : u; }
+	static UINT		GetXtremeChunkChooser() { return m_uXtremeChunkChooser; }
+	static void		SetXtremeChunkChooser(UINT u) { m_uXtremeChunkChooser = u; }
+	static UINT		GetXtremeDatarateSamples() { return m_uXtremeDatarateSamples; }
+	static void		SetXtremeDatarateSamples(UINT u) { m_uXtremeDatarateSamples = (u < 1) ? 1 : ((u > 20) ? 20 : u); }
+	static DWORD	GetXtremeProcessPriority() { return m_dwXtremeProcessPriority; }
+	static void		SetXtremeProcessPriority(DWORD dw) { m_dwXtremeProcessPriority = dw; }
 	static bool		IsAdvSpamfilterEnabled()			{ return m_bAdvancedSpamfilter; }
 	static bool		IsChatCaptchaEnabled()				{ return IsAdvSpamfilterEnabled() && m_bUseChatCaptchas; }
 	static const CString& GetTemplate()					{ return m_strTemplateFile; }

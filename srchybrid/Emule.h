@@ -203,6 +203,7 @@ public:
 	 * @brief Returns the normalized override base directory selected through `-c`.
 	 */
 	const CString& GetStartupConfigBaseDirOverride() const		{ return m_strStartupConfigBaseDir; }
+	void SignalBitCometPluginHostCreated();
 	/**
 	 * @brief Records a recoverable startup error before the normal log UI is fully initialized.
 	 */
@@ -405,6 +406,7 @@ protected:
 	std::vector<CString> m_aStartupErrorLines;
 	bool		m_bGuardClipboardPrompt;
 	bool		m_bAutoStart;
+	bool		m_bBitCometHostMode;
 	bool		m_bStartupBindBlocked;
 	bool		m_bStartupComplete;
 	bool		m_bStartupErrorLogOpened;

@@ -2536,28 +2536,28 @@ void CUpDownClient::TestLeecher()
 		bHard = true;
 	}
 
-	if (pszReason == NULL)
+	if (pszReason == NULL && thePrefs.GetAntiLeecherMod())
 		pszReason = theDLP->CheckModstringHard(m_strModVersion, m_strClientSoftware);
 	if (pszReason != NULL)
 		bHard = true;
 
-	if (pszReason == NULL && m_pszUsername != NULL) {
+	if (pszReason == NULL && thePrefs.GetAntiLeecherName() && m_pszUsername != NULL) {
 		pszReason = theDLP->CheckUsernameHard(m_pszUsername);
 		if (pszReason != NULL)
 			bHard = true;
 	}
 
-	if (pszReason == NULL && HasValidHash()) {
+	if (pszReason == NULL && thePrefs.GetAntiLeecherUserhash() && HasValidHash()) {
 		if (theDLP->CheckUserhash(GetUserHash()) != NULL) {
 			pszReason = _T("Bad userhash");
 			bHard = true;
 		}
 	}
 
-	if (pszReason == NULL)
+	if (pszReason == NULL && thePrefs.GetAntiLeecherMod())
 		pszReason = theDLP->CheckModstringSoft(m_strModVersion, m_strClientSoftware);
 
-	if (pszReason == NULL && m_pszUsername != NULL)
+	if (pszReason == NULL && thePrefs.GetAntiLeecherName() && m_pszUsername != NULL)
 		pszReason = theDLP->CheckUsernameSoft(m_pszUsername);
 
 	if (pszReason == NULL && HasValidHash() && m_pszUsername != NULL) {
@@ -2574,13 +2574,13 @@ void CUpDownClient::TestLeecher()
 		return;
 
 	m_strLeecherReason = pszReason;
-	if (bHard) {
-		m_bLeecherHard = true;
-		Ban(pszReason);
-	} else {
+	if (!bHard && thePrefs.GetAntiLeecherCommunityReduce()) {
 		m_bLeecherSoft = true;
 		if (thePrefs.GetLogBannedClients())
 			AddDebugLogLine(false, _T("DLP soft match (%s): %s"), pszReason, (LPCTSTR)DbgGetClientInfo());
+	} else {
+		m_bLeecherHard = true;
+		Ban(pszReason);
 	}
 }
 

@@ -36,6 +36,11 @@ namespace AppCommandLineSeams
 		uint8 byDiagnosticClientUdpVersion = 4;
 #endif
 		bool bHasConfigBaseDir = false;
+		bool bBitCometHostMode = false;
+		bool bHasBitCometTcpPort = false;
+		bool bHasBitCometUdpPort = false;
+		unsigned short uBitCometTcpPort = 0;
+		unsigned short uBitCometUdpPort = 0;
 		CString strConfigBaseDir;
 		CString strPositional;
 		CString strCertFile;
@@ -228,6 +233,9 @@ namespace AppCommandLineSeams
 			|| strName == _T("cert")
 			|| strName == _T("key")
 			|| strName == _T("host")
+			|| strName == _T("tcp_port")
+			|| strName == _T("udp_port")
+			|| strName == _T("show")
 			|| strName == _T("diagnose-media-metadata")
 			|| strName == _T("input")
 			|| strName == _T("output")
@@ -393,6 +401,10 @@ namespace AppCommandLineSeams
 			}
 
 			if (strName == _T("host")) {
+				if (!bHasInlineValue && (i + 1 >= raTokens.size() || IsSwitchToken(raTokens[i + 1]))) {
+					result.bBitCometHostMode = true;
+					continue;
+				}
 				CString strHost;
 				if (!TryReadOptionValue(raTokens, i, _T("--host"), bHasInlineValue, strInlineValue, strHost, result.strError)
 					|| !AddCertificateHost(strHost, result, result.strError)) {
@@ -400,6 +412,32 @@ namespace AppCommandLineSeams
 					return result;
 				}
 				bSawCertificateHost = true;
+				continue;
+			}
+
+			if (strName == _T("tcp_port") || strName == _T("udp_port")) {
+				CString strValue;
+				if (!TryReadOptionValue(raTokens, i, strName, bHasInlineValue, strInlineValue, strValue, result.strError)) {
+					result.eMode = EMode::Invalid;
+					return result;
+				}
+				const int nPort = _ttoi(strValue);
+				if (nPort <= 0 || nPort > 65535) {
+					result.eMode = EMode::Invalid;
+					result.strError.Format(_T("The /%s option requires a port from 1 to 65535."), (LPCTSTR)strName);
+					return result;
+				}
+				if (strName == _T("tcp_port")) {
+					result.bHasBitCometTcpPort = true;
+					result.uBitCometTcpPort = static_cast<unsigned short>(nPort);
+				} else {
+					result.bHasBitCometUdpPort = true;
+					result.uBitCometUdpPort = static_cast<unsigned short>(nPort);
+				}
+				continue;
+			}
+
+			if (strName == _T("show")) {
 				continue;
 			}
 
@@ -528,6 +566,18 @@ namespace AppCommandLineSeams
 			}
 			result.eMode = EMode::DiagnoseMediaMetadata;
 			return result;
+		}
+
+		if (result.bBitCometHostMode && !result.bHasConfigBaseDir) {
+			TCHAR szPath[MAX_PATH] = {};
+			if (::GetModuleFileName(NULL, szPath, _countof(szPath)) > 0) {
+				CString strExe(szPath);
+				const int iSlash = strExe.ReverseFind(_T('\\'));
+				if (iSlash > 0) {
+					result.bHasConfigBaseDir = true;
+					result.strConfigBaseDir = strExe.Left(iSlash);
+				}
+			}
 		}
 
 		if (bSeenCert || bSeenKey || bSawCertificateHost) {

@@ -18,8 +18,13 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 //
 
 VS_VERSION_INFO VERSIONINFO
+#ifdef EMULEBB_BITCOMET_PLUGIN
+        FILEVERSION         1,24,11,10
+        PRODUCTVERSION      1,24,11,10
+#else
         FILEVERSION         MOD_RELEASE_VERSION_MAJOR,MOD_RELEASE_VERSION_MINOR,MOD_RELEASE_VERSION_PATCH,MOD_RELEASE_VERSION_BUILD
         PRODUCTVERSION      MOD_RELEASE_VERSION_MAJOR,MOD_RELEASE_VERSION_MINOR,MOD_RELEASE_VERSION_PATCH,MOD_RELEASE_VERSION_BUILD
+#endif
         FILEFLAGSMASK       VS_FFI_FILEFLAGSMASK
 #ifdef _DEBUG
         FILEFLAGS           VS_FF_DEBUG | VS_FF_PRIVATEBUILD | VS_FF_PRERELEASE
@@ -35,13 +40,22 @@ BEGIN
         BLOCK "040904B0" // Lang=US English, CharSet=Unicode
         BEGIN
             VALUE "CompanyName", "https://github.com/emulebb"
+#ifdef EMULEBB_BITCOMET_PLUGIN
+            VALUE "FileDescription", "eMule plugin host for BitComet"
+            VALUE "FileVersion", "1.24.11.10"
+            VALUE "InternalName", "plugin_eMule.exe"
+            VALUE "OriginalFilename", "plugin_eMule.exe"
+            VALUE "ProductName", "plugin_eMule.exe"
+            VALUE "ProductVersion", "1.24.11.10"
+#else
             VALUE "FileDescription", "eMuleBB"
             VALUE "FileVersion", MOD_RELEASE_VERSION_TEXT " Unicode"
             VALUE "InternalName", "emulebb.exe"
-            VALUE "LegalCopyright", "Copyright © 2002-2026 Merkur - Read license.txt for more infos."
             VALUE "OriginalFilename", "emulebb.exe"
             VALUE "ProductName", "eMule broadband edition"
             VALUE "ProductVersion", MOD_RELEASE_VERSION_TEXT " Unicode"
+#endif
+            VALUE "LegalCopyright", "Copyright © 2002-2026 Merkur - Read license.txt for more infos."
         END
     END
     BLOCK "VarFileInfo"

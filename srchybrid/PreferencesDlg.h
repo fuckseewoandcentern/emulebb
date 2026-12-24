@@ -14,6 +14,8 @@
 #include "PPgScheduler.h"
 #include "PPgProxy.h"
 #include "PPgMessages.h"
+#include "PPgXtreme.h"
+#include "PPgXtreme2.h"
 #ifdef _DEBUG
 #include "PPgDebug.h"
 #endif
@@ -44,6 +46,8 @@ public:
 	CPPgScheduler	m_wndScheduler;
 	CPPgProxy		m_wndProxy;
 	CPPgMessages	m_wndMessages;
+	CPPgXtreme		m_wndXtreme;
+	CPPgXtreme2		m_wndXtreme2;
 #ifdef _DEBUG
 	CPPgDebug		m_wndDebug;
 #endif

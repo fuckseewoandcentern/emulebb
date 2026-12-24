@@ -3291,14 +3291,60 @@
 #define IDC_PROGRESS_HEADER             3129
 #define IDC_DOWNLOAD_METRICS            3131
 #define IDA_ENTER                       32771
+#define IDD_PPG_XTREME                  3057
+#define IDD_PPG_XTREME2                 3058
+#define IDC_XT_MULTIQUEUE               3132
+#define IDC_XT_OPENMORESLOTS            3133
+#define IDC_XT_NAFC                     3134
+#define IDC_XT_13RATIO                  3135
+#define IDC_XT_SENDBUF1                 3136
+#define IDC_XT_SENDBUF2                 3137
+#define IDC_XT_SENDBUF3                 3138
+#define IDC_XT_SENDBUF4                 3139
+#define IDC_XT_MTU                      3140
+#define IDC_XT_DOUBLESEND               3141
+#define IDC_XT_DROPBLOCK                3142
+#define IDC_XT_RELEASESLOT              3143
+#define IDC_XT_ADVUPPRIO                3144
+#define IDC_XT_CC_MAELLA                3145
+#define IDC_XT_CC_ZZ                    3146
+#define IDC_XT_AUTOIPFILTER             3147
+#define IDC_XT_SHOWBLOCK                3148
+#define IDC_XT_RETRYCONNECT             3149
+#define IDC_XT_PRIO_HIGH                3150
+#define IDC_XT_PRIO_ABOVE               3151
+#define IDC_XT_PRIO_NORMAL              3152
+#define IDC_XT_DATARATE                 3153
+#define IDC_XT2_ENABLE                  3154
+#define IDC_XT2_BADHELLO                3155
+#define IDC_XT2_SNAFU                   3156
+#define IDC_XT2_GHOST                   3157
+#define IDC_XT2_MOD                     3158
+#define IDC_XT2_NAME                    3159
+#define IDC_XT2_THIEF                   3160
+#define IDC_XT2_SPAM                    3161
+#define IDC_XT2_XS                      3162
+#define IDC_XT2_EMCRYPT                 3163
+#define IDC_XT2_USERHASH                3164
+#define IDC_XT2_RELOAD                  3165
+#define IDC_XT2_DLPSTATUS               3166
+#define IDC_XT2_COMM_BAN                3167
+#define IDC_XT2_COMM_REDUCE             3168
+#define IDC_XT2_THIEF_BAN               3169
+#define IDC_XT2_THIEF_REDUCE            3170
+#define IDC_XT2_BITCOMET                3171
+#define IDC_XT2_BOLD                    3172
+#define IDC_XT2_GRAPH                   3173
+#define IDC_XT2_NARROW                  3174
+#define IDC_XT2_FUNNYNICK               3175
 
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        3057
+#define _APS_NEXT_RESOURCE_VALUE        3059
 #define _APS_NEXT_COMMAND_VALUE         32773
-#define _APS_NEXT_CONTROL_VALUE         3132
+#define _APS_NEXT_CONTROL_VALUE         3176
 #define _APS_NEXT_SYMED_VALUE           3350
 #endif
 #endif
