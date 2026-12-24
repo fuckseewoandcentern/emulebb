@@ -110,6 +110,8 @@ protected:
 	HTREEITEM m_htiLogUlDlEvents;
 	HTREEITEM m_htiConnectionTimeout;
 	HTREEITEM m_htiGeneralAdvanced;
+	HTREEITEM m_htiDlpEnabled;
+	HTREEITEM m_htiBitCometSupport;
 	HTREEITEM m_htiLoggingGroup;
 	HTREEITEM m_htiMaxCon5Sec;
 	HTREEITEM m_htiMaxHalfOpen;
@@ -238,6 +240,8 @@ protected:
 	bool m_bCloseUPnPOnExit;
 	bool m_bConditionalTCPAccept;
 	bool m_bCreditSystem;
+	bool m_bDlpEnabled;
+	bool m_bBitCometSupport;
 	bool m_bCaptureFullCrashDump;
 	bool m_bDebug2Disk;
 	bool m_bDebugSourceExchange;

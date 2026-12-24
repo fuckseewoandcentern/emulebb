@@ -547,6 +547,8 @@ public:
 	static bool		m_bFirstStart;
 	static bool		m_bDisableFirstTimeWizard;
 	static bool		m_bCreditSystem;
+	static bool		m_bDlpEnabled;
+	static bool		m_bBitCometSupport;
 
 	static bool		log2disk;
 	static bool		debug2disk;
@@ -1670,6 +1672,10 @@ public:
 	static UINT		GetDefaultMsgSessionsMax()			{ return 50; }
 	static void		SetMsgSessionsMax(UINT in);
 	static bool		IsSecureIdentEnabled()				{ return m_bUseSecureIdent; } // use client credits->CryptoAvailable() to check if encryption is really available and not this function
+	static bool		IsDlpEnabled()						{ return m_bDlpEnabled; }
+	static void		SetDlpEnabled(bool bEnabled)		{ m_bDlpEnabled = bEnabled; }
+	static bool		IsBitCometSupportEnabled()			{ return m_bBitCometSupport; }
+	static void		SetBitCometSupportEnabled(bool bEnabled) { m_bBitCometSupport = bEnabled; }
 	static bool		IsAdvSpamfilterEnabled()			{ return m_bAdvancedSpamfilter; }
 	static bool		IsChatCaptchaEnabled()				{ return IsAdvSpamfilterEnabled() && m_bUseChatCaptchas; }
 	static const CString& GetTemplate()					{ return m_strTemplateFile; }

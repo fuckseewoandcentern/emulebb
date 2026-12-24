@@ -36,6 +36,7 @@
 #include "PerfLog.h"
 #include "PreferenceUiSeams.h"
 #include "UserMsgs.h"
+#include "DLP.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -672,6 +673,8 @@ CPPgTweaks::CPPgTweaks()
 	, m_bCloseUPnPOnExit(true)
 	, m_bConditionalTCPAccept()
 	, m_bCreditSystem()
+	, m_bDlpEnabled(true)
+	, m_bBitCometSupport(true)
 	, m_bCaptureFullCrashDump()
 	, m_bDebug2Disk()
 	, m_bDebugSourceExchange()
@@ -1001,6 +1004,8 @@ void CPPgTweaks::DoDataExchange(CDataExchange *pDX)
 		m_htiGeneralAdvanced = m_ctrlTreeOptions.InsertGroup(GetGeneralAdvancedLabel(), iImgConnection, TVI_ROOT);
 		m_htiAutoTakeEd2kLinks = m_ctrlTreeOptions.InsertCheckBox(GetResString(IDS_AUTOTAKEED2KLINKS), m_htiGeneralAdvanced, m_bAutoTakeEd2kLinks);
 		m_htiCreditSystem = m_ctrlTreeOptions.InsertCheckBox(GetResString(IDS_USECREDITSYSTEM), m_htiGeneralAdvanced, m_bCreditSystem);
+		m_htiDlpEnabled = m_ctrlTreeOptions.InsertCheckBox(_T("Enable Dynamic Leecher Protection (DLP)"), m_htiGeneralAdvanced, m_bDlpEnabled);
+		m_htiBitCometSupport = m_ctrlTreeOptions.InsertCheckBox(_T("Enable BitComet client support"), m_htiGeneralAdvanced, m_bBitCometSupport);
 		m_htiA4AFSaveCpu = m_ctrlTreeOptions.InsertCheckBox(GetResString(IDS_A4AF_SAVE_CPU), m_htiGeneralAdvanced, m_bA4AFSaveCpu); // ZZ:DownloadManager
 		m_htiYourHostname = m_ctrlTreeOptions.InsertItem(GetResString(IDS_YOURHOSTNAME), TREEOPTSCTRLIMG_EDIT, TREEOPTSCTRLIMG_EDIT, m_htiGeneralAdvanced);
 		m_ctrlTreeOptions.AddEditBox(m_htiYourHostname, RUNTIME_CLASS(CTreeOptionsEditEx));
@@ -1257,6 +1262,8 @@ void CPPgTweaks::DoDataExchange(CDataExchange *pDX)
 	//
 	DDX_TreeCheck(pDX, IDC_EXT_OPTS, m_htiAutoTakeEd2kLinks, m_bAutoTakeEd2kLinks);
 	DDX_TreeCheck(pDX, IDC_EXT_OPTS, m_htiCreditSystem, m_bCreditSystem);
+	DDX_TreeCheck(pDX, IDC_EXT_OPTS, m_htiDlpEnabled, m_bDlpEnabled);
+	DDX_TreeCheck(pDX, IDC_EXT_OPTS, m_htiBitCometSupport, m_bBitCometSupport);
 	DDX_TreeCheck(pDX, IDC_EXT_OPTS, m_htiFilterLANIPs, m_bFilterLANIPs);
 	DDX_TreeCheck(pDX, IDC_EXT_OPTS, m_htiA4AFSaveCpu, m_bA4AFSaveCpu);
 	DDX_TreeEdit(pDX, IDC_EXT_OPTS, m_htiYourHostname, m_sYourHostname);
@@ -1504,6 +1511,8 @@ BOOL CPPgTweaks::OnInitDialog()
 	m_sPerfLogFile = thePerfLog.GetConfiguredFilePath();
 	m_uPerfLogIntervalMinutes = thePerfLog.GetConfiguredIntervalMinutes();
 	m_bCreditSystem = thePrefs.m_bCreditSystem;
+	m_bDlpEnabled = thePrefs.IsDlpEnabled();
+	m_bBitCometSupport = thePrefs.IsBitCometSupportEnabled();
 	m_iCommitFiles = thePrefs.m_iCommitFiles;
 	m_iExtractMetaData = thePrefs.m_iExtractMetaData;
 	m_bFilterLANIPs = thePrefs.filterLANIPs;
@@ -1712,6 +1721,10 @@ BOOL CPPgTweaks::OnApply()
 	}
 
 	thePrefs.m_bCreditSystem = m_bCreditSystem;
+	thePrefs.SetDlpEnabled(m_bDlpEnabled);
+	thePrefs.SetBitCometSupportEnabled(m_bBitCometSupport);
+	if (theApp.dlp != NULL)
+		theApp.dlp->Reload();
 	thePrefs.m_iCommitFiles = m_iCommitFiles;
 	thePrefs.m_iExtractMetaData = m_iExtractMetaData;
 	thePrefs.filterLANIPs = m_bFilterLANIPs;
@@ -1892,6 +1905,8 @@ void CPPgTweaks::Localize()
 		m_ctrlTreeOptions.SetItemText(m_htiCommitOnShutdown, GetCommitOnShutdownLabel());
 		LocalizeItemText(m_htiConditionalTCPAccept, IDS_CONDTCPACCEPT);
 		LocalizeItemText(m_htiCreditSystem, IDS_USECREDITSYSTEM);
+		m_ctrlTreeOptions.SetItemText(m_htiDlpEnabled, _T("Enable Dynamic Leecher Protection (DLP)"));
+		m_ctrlTreeOptions.SetItemText(m_htiBitCometSupport, _T("Enable BitComet client support"));
 		LocalizeItemText(m_htiDebug2Disk, IDS_LOG2DISK);
 		LocalizeItemText(m_htiDebugSourceExchange, IDS_DEBUG_SOURCE_EXCHANGE);
 		LocalizeItemText(m_htiExtraPreviewWithMenu, IDS_EXTRAPREVIEWWITHMENU);
@@ -2085,6 +2100,8 @@ void CPPgTweaks::OnDestroy()
 	m_htiGeneralAdvanced = NULL;
 	m_htiLoggingGroup = NULL;
 	m_htiCreditSystem = NULL;
+	m_htiDlpEnabled = NULL;
+	m_htiBitCometSupport = NULL;
 	m_htiDateTimeFormat4Lists = NULL;
 	m_htiMaxChatHistoryLines = NULL;
 	m_htiMaxMessageSessions = NULL;
