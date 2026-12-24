@@ -456,7 +456,7 @@ UploadScoreSeams::UploadScoreBreakdown CUpDownClient::GetScoreBreakdown(bool sys
 		return breakdown;
 	}
 
-	if (IsBanned() || m_bGPLEvildoer)
+	if (IsBanned() || m_bGPLEvildoer || IsHardLeecher())
 		return breakdown;
 
 	if (sysvalue && HasLowID() && !(socket && socket->IsConnected()))
@@ -495,7 +495,14 @@ UploadScoreSeams::UploadScoreBreakdown CUpDownClient::GetScoreBreakdown(bool sys
 	inputs.uLowIdDivisor = uLowIdDivisor;
 	inputs.bApplyOldClientPenalty = bApplyOldClientPenalty;
 	inputs.bCooldownSuppressed = IsInSlowUploadCooldown();
-	return UploadScoreSeams::BuildUploadScoreBreakdown(inputs);
+	breakdown = UploadScoreSeams::BuildUploadScoreBreakdown(inputs);
+	if (IsLeecher() && breakdown.eAvailability == UploadScoreSeams::uploadScoreAvailable) {
+		breakdown.fCoreScoreFloat *= 0.33f;
+		breakdown.fEffectiveScoreFloat *= 0.33f;
+		breakdown.uBaseScore = static_cast<uint32>(breakdown.fCoreScoreFloat);
+		breakdown.uEffectiveScore = static_cast<uint32>(breakdown.fEffectiveScoreFloat);
+	}
+	return breakdown;
 }
 
 bool CUpDownClient::ProcessExtendedInfo(CSafeMemFile &data, CKnownFile *tempreqfile)

@@ -40,6 +40,7 @@
 #include "DownloadQueue.h"
 #include "UploadQueue.h"
 #include "UpDownClientDeleteSeams.h"
+#include "DLP.h"
 #include "SearchFile.h"
 #include "SearchList.h"
 #include "SharedFileList.h"
@@ -168,6 +169,9 @@ void CUpDownClient::Init()
 	m_bIsML = false;
 
 	m_bGPLEvildoer = false;
+	m_bLeecherHard = false;
+	m_bLeecherSoft = false;
+	m_bBitCometClient = false;
 	m_bHelloAnswerPending = false;
 	m_byInfopacketsReceived = IP_NONE;
 	m_bySupportSecIdent = 0;
@@ -728,6 +732,7 @@ bool CUpDownClient::ProcessHelloTypePacket(CSafeMemFile &data)
 
 	if (thePrefs.GetVerbose() && GetServerIP() == INADDR_NONE)
 		AddDebugLogLine(false, _T("Received invalid server IP %s from %s"), (LPCTSTR)ipstr(GetServerIP()), (LPCTSTR)DbgGetClientInfo());
+	TestLeecher();
 	return bIsMule;
 }
 
@@ -941,6 +946,7 @@ void CUpDownClient::ProcessMuleInfoPacket(const uchar *pachPacket, uint32 nSize)
 
 	if (thePrefs.GetVerbose() && GetServerIP() == INADDR_NONE)
 		AddDebugLogLine(false, _T("Received invalid server IP %s from %s"), (LPCTSTR)ipstr(GetServerIP()), (LPCTSTR)DbgGetClientInfo());
+	TestLeecher();
 }
 
 void CUpDownClient::SendHelloAnswer()
@@ -2499,6 +2505,83 @@ bool CUpDownClient::CheckHandshakeFinished() const
 	}
 
 	return true;
+}
+
+void CUpDownClient::TestLeecher()
+{
+	m_bLeecherHard = false;
+	m_bLeecherSoft = false;
+	m_bBitCometClient = CDLP::IsBitCometIdentity(m_strModVersion, m_pszUsername, m_strClientSoftware);
+	m_strLeecherReason.Empty();
+
+	if (m_bBitCometClient) {
+		if (m_strClientSoftware.Find(_T("BitComet")) < 0) {
+			if (m_strClientSoftware.IsEmpty())
+				m_strClientSoftware = _T("BitComet");
+			else
+				m_strClientSoftware += _T(" / BitComet");
+		}
+		if (thePrefs.IsBitCometSupportEnabled())
+			return;
+	}
+
+	if (!thePrefs.IsDlpEnabled() || theDLP == NULL)
+		return;
+
+	LPCTSTR pszReason = NULL;
+	bool bHard = false;
+
+	if (m_bBitCometClient && !thePrefs.IsBitCometSupportEnabled()) {
+		pszReason = _T("BitComet");
+		bHard = true;
+	}
+
+	if (pszReason == NULL)
+		pszReason = theDLP->CheckModstringHard(m_strModVersion, m_strClientSoftware);
+	if (pszReason != NULL)
+		bHard = true;
+
+	if (pszReason == NULL && m_pszUsername != NULL) {
+		pszReason = theDLP->CheckUsernameHard(m_pszUsername);
+		if (pszReason != NULL)
+			bHard = true;
+	}
+
+	if (pszReason == NULL && HasValidHash()) {
+		if (theDLP->CheckUserhash(GetUserHash()) != NULL) {
+			pszReason = _T("Bad userhash");
+			bHard = true;
+		}
+	}
+
+	if (pszReason == NULL)
+		pszReason = theDLP->CheckModstringSoft(m_strModVersion, m_strClientSoftware);
+
+	if (pszReason == NULL && m_pszUsername != NULL)
+		pszReason = theDLP->CheckUsernameSoft(m_pszUsername);
+
+	if (pszReason == NULL && HasValidHash() && m_pszUsername != NULL) {
+		CString strHash(md4str(GetUserHash()));
+		pszReason = theDLP->CheckNameAndHashAndMod(m_pszUsername, strHash, m_strModVersion);
+	}
+
+	// BitComet support keeps identified BitComet clients usable even if a DLP
+	// library still classifies the historical FreeCD/BitComet signatures.
+	if (pszReason != NULL && m_bBitCometClient && thePrefs.IsBitCometSupportEnabled())
+		return;
+
+	if (pszReason == NULL)
+		return;
+
+	m_strLeecherReason = pszReason;
+	if (bHard) {
+		m_bLeecherHard = true;
+		Ban(pszReason);
+	} else {
+		m_bLeecherSoft = true;
+		if (thePrefs.GetLogBannedClients())
+			AddDebugLogLine(false, _T("DLP soft match (%s): %s"), pszReason, (LPCTSTR)DbgGetClientInfo());
+	}
 }
 
 void CUpDownClient::CheckForGPLEvilDoer()

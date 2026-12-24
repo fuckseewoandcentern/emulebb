@@ -46,6 +46,7 @@
 #include "PerfLog.h"
 #include "UploadBandwidthThrottler.h"
 #include "ClientList.h"
+#include "DLP.h"
 #include "FriendList.h"
 #include "ClientUDPSocket.h"
 #include "UpDownClient.h"
@@ -1292,6 +1293,7 @@ CemuleApp::CemuleApp(LPCTSTR lpszAppName)
 	, m_ullStartupDiagnosticsBeginQpc()
 	, m_ullStartupDiagnosticsFrequency()
 #endif
+	, dlp(NULL)
 	, m_pSharedDirectoryMonitorThread(NULL)
 	, m_hSharedDirectoryMonitorStopEvent(NULL)
 	, m_hSharedDirectoryMonitorWakeEvent(NULL)
@@ -1746,6 +1748,9 @@ BOOL CemuleApp::InitInstance()
 		theVerboseLog.Log(_T("\r\n"));
 	}
 	Log(_T("Starting %s %s"), MOD_RELEASE_PRODUCT_NAME, (LPCTSTR)m_strCurVersionLong);
+	dlp = new CDLP();
+	theDLP = dlp;
+	dlp->Reload();
 	LogStartupConfigBackupResult();
 #if EMULEBB_HAS_STARTUP_DIAGNOSTICS
 	ResetStartupDiagnostics();
@@ -1961,6 +1966,9 @@ int CemuleApp::ExitInstance()
 	ShutdownDiagEventV2Writer();
 #endif
 	DestroyEarlyStartupProgress();
+	delete dlp;
+	dlp = NULL;
+	theDLP = NULL;
 	ReleaseStandbyPrevention();
 	StopSharedDirectoryMonitor();
 

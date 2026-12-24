@@ -204,6 +204,7 @@
     <ClCompile Include="DialogMinTrayBtn.cpp" />
     <ClCompile Include="DirectDownloadDlg.cpp" />
     <ClCompile Include="DirectoryTreeCtrl.cpp" />
+    <ClCompile Include="DLP.cpp" />
     <ClCompile Include="DownloadClient.cpp" />
     <ClCompile Include="DownloadClientsCtrl.cpp" />
     <ClCompile Include="DownloadListCtrl.cpp" />
@@ -519,6 +520,7 @@
     <ClInclude Include="DialogMinTrayBtn.h" />
     <ClInclude Include="DirectDownloadDlg.h" />
     <ClInclude Include="DirectoryTreeCtrl.h" />
+    <ClInclude Include="DLP.h" />
     <ClInclude Include="DownloadClientsCtrl.h" />
     <ClInclude Include="DownloadListCtrl.h" />
     <ClInclude Include="DownloadListKeyboardShortcutsSeams.h" />

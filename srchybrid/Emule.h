@@ -53,6 +53,7 @@ class CPartFileWriteThread;
 class CGeoLocation;
 class CIPFilterUpdater;
 class CLifecycleProgressDlg;
+class CDLP;
 
 struct SLogItem;
 
@@ -243,6 +244,7 @@ public:
 	CClientUDPSocket	*clientudp;
 	CIPFilter			*ipfilter;
 	CIPFilterUpdater	*ipfilterUpdater;
+	CDLP				*dlp;
 	CWebServer			*webserver;
 	CScheduler			*scheduler;
 	CUPnPImplWrapper	*m_pUPnPFinder;

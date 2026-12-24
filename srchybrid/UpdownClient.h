@@ -142,6 +142,11 @@ public:
 	bool			SupportsSourceExchange2() const					{ return m_fSupportsSourceEx2; }
 	CClientCredits*	Credits() const									{ return credits; }
 	bool			IsBanned() const;
+	void			TestLeecher();
+	bool			IsLeecher() const								{ return m_bLeecherHard || m_bLeecherSoft; }
+	bool			IsHardLeecher() const							{ return m_bLeecherHard; }
+	bool			IsBitCometClient() const						{ return m_bBitCometClient; }
+	const CString&	GetLeecherReason() const						{ return m_strLeecherReason; }
 	const CString&	GetClientFilename() const						{ return m_strClientFilename; }
 	void			SetClientFilename(const CString &fileName)		{ m_strClientFilename = fileName; }
 	uint16			GetUDPPort() const								{ return m_nUDPPort; }
@@ -551,6 +556,10 @@ protected:
 	bool	m_bIsML;
 	//--group aligned to int32
 	bool	m_bGPLEvildoer;
+	bool	m_bLeecherHard;
+	bool	m_bLeecherSoft;
+	bool	m_bBitCometClient;
+	CString	m_strLeecherReason;
 	bool	m_bHelloAnswerPending;
 	uint8	m_byInfopacketsReceived; // have we received the edonkeyprot and emuleprot packet already (see InfoPacketsReceived() )
 	uint8	m_bySupportSecIdent;

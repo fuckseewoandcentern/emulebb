@@ -1179,6 +1179,8 @@ bool	CPreferences::m_bBoldActiveCategoryTab;
 int		CPreferences::m_iSearchMethod;
 bool	CPreferences::m_bAdvancedSpamfilter;
 bool	CPreferences::m_bUseSecureIdent;
+bool	CPreferences::m_bDlpEnabled;
+bool	CPreferences::m_bBitCometSupport;
 bool	CPreferences::networkkademlia;
 bool	CPreferences::networked2k;
 EToolbarLabelType CPreferences::m_nToolbarLabels;
@@ -2818,6 +2820,8 @@ void CPreferences::SavePreferences()
 	ini.WriteInt(_T("FilterLevel"), filterlevel);
 
 	ini.WriteBool(_T("SecureIdent"), m_bUseSecureIdent);// change the name in future version to enable it by default
+	ini.WriteBool(_T("EnableDLP"), m_bDlpEnabled);
+	ini.WriteBool(_T("EnableBitCometSupport"), m_bBitCometSupport);
 	ini.WriteBool(_T("AdvancedSpamFilter"), m_bAdvancedSpamfilter);
 	ini.WriteBool(_T("ShowDwlPercentage"), m_bShowDwlPercentage);
 	ini.WriteBool(_T("RemoveFilesToBin"), m_bRemove2bin);
@@ -3459,6 +3463,8 @@ void CPreferences::LoadPreferences()
 	m_bRearrangeKadSearchKeywords = ini.GetBool(_T("RearrangeKadSearchKeywords"), true);
 
 	m_bUseSecureIdent = ini.GetBool(_T("SecureIdent"), true);
+	m_bDlpEnabled = ini.GetBool(_T("EnableDLP"), true);
+	m_bBitCometSupport = ini.GetBool(_T("EnableBitCometSupport"), true);
 	m_bAdvancedSpamfilter = ini.GetBool(_T("AdvancedSpamFilter"), true);
 	m_bRemoveFinishedDownloads = ini.GetBool(_T("AutoClearCompleted"), false);
 	m_bUseOldTimeRemaining = ini.GetBool(_T("UseSimpleTimeRemainingComputation"), false);
