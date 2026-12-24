@@ -495,7 +495,7 @@ UploadScoreSeams::UploadScoreBreakdown CUpDownClient::GetScoreBreakdown(bool sys
 	inputs.uLowIdDivisor = uLowIdDivisor;
 	inputs.bApplyOldClientPenalty = bApplyOldClientPenalty;
 	inputs.bCooldownSuppressed = IsInSlowUploadCooldown();
-	UploadScoreSeams::UploadScoreBreakdown breakdown = UploadScoreSeams::BuildUploadScoreBreakdown(inputs);
+	breakdown = UploadScoreSeams::BuildUploadScoreBreakdown(inputs);
 	if (IsLeecher() && breakdown.eAvailability == UploadScoreSeams::uploadScoreAvailable) {
 		breakdown.fCoreScoreFloat *= 0.33f;
 		breakdown.fEffectiveScoreFloat *= 0.33f;

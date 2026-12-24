@@ -297,7 +297,7 @@ LPCTSTR CDLP::CheckMessageSpam(LPCTSTR pszMessageText)
 LPCTSTR CDLP::CheckUserhash(const BYTE *pUserHash)
 {
 	if (m_bDllAvailable && m_pfnUserhash)
-		return m_pfnUserhash(pUserHash);
+		return m_pfnUserhash(const_cast<PBYTE>(pUserHash));
 	return NULL;
 }
 
