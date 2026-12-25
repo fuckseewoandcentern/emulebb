@@ -383,6 +383,7 @@ protected:
 	afx_msg LRESULT OnTaskbarNotifierClicked(WPARAM, LPARAM lParam);
 	afx_msg LRESULT OnWindowsToastClicked(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnWMData(WPARAM, LPARAM lParam);
+	afx_msg LRESULT OnBitCometPluginGui(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnFileHashed(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnHashFailed(WPARAM, LPARAM lParam);
 	afx_msg LRESULT OnSharedFileHashed(WPARAM, LPARAM lParam);

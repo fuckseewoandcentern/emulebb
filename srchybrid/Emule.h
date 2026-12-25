@@ -365,6 +365,7 @@ public:
 	// Elandal:ThreadSafeLogging <--
 
 	bool		DidWeAutoStart() const							{ return m_bAutoStart; }
+	bool		IsBitCometHostMode() const						{ return m_bBitCometHostMode; }
 	void		ResetStandbyOff()								{ m_bStandbyOff = false; }
 
 protected:

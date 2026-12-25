@@ -217,6 +217,7 @@
     <ClCompile Include="EditX.cpp" />
     <ClCompile Include="ElevatedPowerShellAction.cpp" />
     <ClCompile Include="EMSocket.cpp" />
+    <ClCompile Include="BitCometPluginIpc.cpp" />
     <ClCompile Include="Emule.cpp" />
     <ClCompile Include="EmuleDlg.cpp" />
     <ClCompile Include="EnBitmap.cpp" />
@@ -541,6 +542,7 @@
     <ClInclude Include="EditX.h" />
     <ClInclude Include="ElevatedPowerShellAction.h" />
     <ClInclude Include="EMSocket.h" />
+    <ClInclude Include="BitCometPluginIpc.h" />
     <ClInclude Include="Emule.h" />
     <ClInclude Include="emule_site_config.h" />
     <ClInclude Include="EmuleDlg.h" />

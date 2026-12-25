@@ -39,6 +39,7 @@
 #include <vector>
 #include "emule.h"
 #include "emuleDlg.h"
+#include "BitCometPluginIpc.h"
 #include "otherfunctions.h"
 #include "ServerWnd.h"
 #include "KademliaWnd.h"
@@ -1533,6 +1534,7 @@ BEGIN_MESSAGE_MAP(CemuleDlg, CTrayDialog)
 	ON_WM_SYSCOLORCHANGE()
 	ON_WM_CTLCOLOR()
 	ON_MESSAGE(WM_COPYDATA, OnWMData)
+	ON_MESSAGE(WM_APP + 0x2BC, OnBitCometPluginGui)
 	ON_MESSAGE(WM_KICKIDLE, OnKickIdle)
 	ON_MESSAGE(WM_USERCHANGED, OnUserChanged)
 	ON_MESSAGE(UM_STARTUP_NEXT_STAGE, OnStartupNextStage)
@@ -1747,6 +1749,8 @@ void CemuleDlg::SetClientIconList()
 
 CemuleDlg::~CemuleDlg()
 {
+	if (theApp.IsBitCometHostMode())
+		BitCometPluginIpc::Stop();
 	DestroyStartupProgress();
 	DestroyMiniMule();
 	CloseTTS();
@@ -1800,6 +1804,15 @@ void CemuleDlg::DoDataExchange(CDataExchange *pDX)
 LRESULT CemuleDlg::OnAreYouEmule(WPARAM, LPARAM)
 {
 	return UWM_ARE_YOU_EMULE;
+}
+
+LRESULT CemuleDlg::OnBitCometPluginGui(WPARAM wParam, LPARAM)
+{
+	if (wParam == 1)
+		BitCometPluginIpc::HandleGuiStopSearch();
+	else
+		BitCometPluginIpc::HandleGuiSearch();
+	return 0;
 }
 
 static void DialogCreateIndirect(CDialog *pWnd, UINT uID)
@@ -2129,6 +2142,8 @@ BOOL CemuleDlg::OnInitDialog()
 #endif
 
 	StartAICHSyncThread();
+	if (theApp.IsBitCometHostMode())
+		BitCometPluginIpc::AttachGui(m_hWnd);
 
 	// debug info
 	DebugLog(_T("Using '%s' as config directory"), (LPCTSTR)thePrefs.GetMuleDirectory(EMULE_CONFIGDIR));
