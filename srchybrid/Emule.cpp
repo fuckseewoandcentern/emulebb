@@ -32,6 +32,7 @@
 #include "AppCommandLineSeams.h"
 #include "BadPeerDiagnosticsSeams.h"
 #include "emule.h"
+#include "BitCometPluginIpc.h"
 #include "KadDiagnosticsSeams.h"
 #include "resource.h"
 #include "Version.h"
@@ -1783,8 +1784,10 @@ BOOL CemuleApp::InitInstance()
 	AppendStartupDiagnosticsLine(_T("Construct CemuleDlg"), GetStartupDiagnosticsElapsedUs(ullPhaseStart));
 #endif
 	m_pMainWnd = emuledlg;
-	if (m_bBitCometHostMode)
+	if (m_bBitCometHostMode) {
+		BitCometPluginIpc::Start();
 		SignalBitCometPluginHostCreated();
+	}
 	// Barry - Auto-take ed2k links
 	if (thePrefs.AutoTakeED2KLinks())
 		Ask4RegFix(false, true, false);
