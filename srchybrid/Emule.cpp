@@ -1645,6 +1645,11 @@ BOOL CemuleApp::InitInstance()
 	DetectWin32LongPathsSupportAtStartup();
 
 	m_bBitCometHostMode = commandLine.bBitCometHostMode;
+	if (m_bBitCometHostMode) {
+		// BitComet sends the first IPC call as soon as the process exists.
+		BitCometPluginIpc::Start();
+		SignalBitCometPluginHostCreated();
+	}
 	if (ProcessCommandline(commandLine)) {
 		if (m_bBitCometHostMode)
 			SignalBitCometPluginHostCreated();
@@ -1784,10 +1789,8 @@ BOOL CemuleApp::InitInstance()
 	AppendStartupDiagnosticsLine(_T("Construct CemuleDlg"), GetStartupDiagnosticsElapsedUs(ullPhaseStart));
 #endif
 	m_pMainWnd = emuledlg;
-	if (m_bBitCometHostMode) {
-		BitCometPluginIpc::Start();
+	if (m_bBitCometHostMode)
 		SignalBitCometPluginHostCreated();
-	}
 	// Barry - Auto-take ed2k links
 	if (thePrefs.AutoTakeED2KLinks())
 		Ask4RegFix(false, true, false);

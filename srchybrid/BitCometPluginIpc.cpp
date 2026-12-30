@@ -35,6 +35,10 @@ namespace
 		0x29, 0x62, 0xF7, 0x13, 0x20, 0xC8, 0x84, 0x4A,
 		0xAF, 0xEB, 0x1C, 0xF0, 0xF5, 0x76, 0x3E, 0x38
 	};
+	const BYTE kUpnpDaemon[16] = {
+		0xF3, 0x58, 0x89, 0x6B, 0x7C, 0x27, 0xC5, 0x4F,
+		0x8A, 0x4C, 0x56, 0x2B, 0xAC, 0xFC, 0xFE, 0x83
+	};
 
 	HANDLE g_hMap = NULL;
 	HANDLE g_hMutex = NULL;
@@ -55,6 +59,9 @@ namespace
 	uint32 g_uActiveSearchId = 0;
 	BYTE g_lastReplyNonce[16];
 	bool g_bHaveReplyNonce = false;
+	BYTE g_lastCallToken[16];
+	bool g_bHaveCallToken = false;
+	int g_nHandshake = 0;
 
 	void LogLine(const wchar_t *psz)
 	{
@@ -110,6 +117,8 @@ namespace
 
 	void SignalPeer()
 	{
+		// Wake BitComet on the event it waits on. The worker waits on the other event
+		// so it does not consume the wake meant for BitComet.
 		if (g_hEventA != NULL)
 			::SetEvent(g_hEventA);
 		if (g_hEventB != NULL)
@@ -179,26 +188,98 @@ namespace
 
 	void WritePollReply(const BYTE *pRequest, DWORD uSize)
 	{
-		if (uSize < 0x60 || uSize > 8192)
+		if (uSize < 0x60)
 			return;
-		BYTE *reply = (BYTE *)malloc(uSize);
-		if (reply == NULL)
-			return;
-		memcpy(reply, pRequest, uSize);
+		BYTE reply[125];
+		memset(reply, 0, sizeof(reply));
+		WriteU32(reply, 0, 125);
 		FillNonce(reply + 4);
-		BYTE pluginId[16];
-		if (memcmp(reply + 0x18, kBitCometDaemon, 16) == 0)
-			memcpy(pluginId, reply + 0x28, 16);
-		else
-			memcpy(pluginId, reply + 0x18, 16);
-		memcpy(reply + 0x18, pluginId, 16);
-		memcpy(reply + 0x28, kBitCometDaemon, 16);
-		WriteU32(reply, 0x50, 3);
-		WriteU32(reply, 0x60, 987);
-		memcpy(g_pView, reply, uSize);
+		WriteU32(reply, 0x14, 0x66);
+		// Reply is addressed back to the caller and keeps the request token.
+		memcpy(reply + 0x18, pRequest + 0x28, 16);
+		memcpy(reply + 0x28, pRequest + 0x18, 16);
+		WriteU32(reply, 0x38, 0x3B);
+		WriteU32(reply, 0x3C, 0x3B);
+		memcpy(reply + 0x40, pRequest + 0x40, 16);
+		WriteU32(reply, 0x50, 4);
+		WriteU32(reply, 0x54, 0x1C);
+		WriteU32(reply, 0x58, 0x1C);
+		WriteU32(reply, 0x5C, ReadU32(pRequest, 0x5C));
+		memcpy(g_pView, reply, sizeof(reply));
 		memcpy(g_lastReplyNonce, reply + 4, 16);
 		g_bHaveReplyNonce = true;
-		free(reply);
+	}
+
+	void SendPluginCall(DWORD uProc, const BYTE *pPayload, DWORD uPayload)
+	{
+		const DWORD uSize = 0x64 + uPayload;
+		if (uSize > 512)
+			return;
+		BYTE packet[512];
+		memset(packet, 0, uSize);
+		WriteU32(packet, 0, uSize);
+		FillNonce(packet + 4);
+		WriteU32(packet, 0x14, uSize - 0x17);
+		memcpy(packet + 0x18, kPluginDaemon, 16);
+		memcpy(packet + 0x28, kBitCometDaemon, 16);
+		WriteU32(packet, 0x38, uSize - 0x42);
+		WriteU32(packet, 0x3C, uSize - 0x42);
+		FillNonce(packet + 0x40);
+		WriteU32(packet, 0x50, 3);
+		WriteU32(packet, 0x54, uSize - 0x61);
+		WriteU32(packet, 0x58, uSize - 0x61);
+		WriteU32(packet, 0x5C, uProc);
+		WriteU32(packet, 0x60, 987);
+		if (pPayload != NULL && uPayload != 0)
+			memcpy(packet + 0x64, pPayload, uPayload);
+		memcpy(g_pView, packet, uSize);
+		wchar_t szBack[64];
+		_snwprintf_s(szBack, _TRUNCATE, L"call written size=%lu", ReadU32(g_pView, 0));
+		LogLine(szBack);
+		memcpy(g_lastCallToken, packet + 0x40, 16);
+		g_bHaveCallToken = true;
+		memcpy(g_lastReplyNonce, packet + 4, 16);
+		g_bHaveReplyNonce = true;
+		wchar_t szLog[80];
+		_snwprintf_s(szLog, _TRUNCATE, L"call proc=%lu size=%lu", uProc, uSize);
+		LogLine(szLog);
+		wchar_t szHex[400];
+		DWORD uPos = 0;
+		const DWORD uDump = uSize < 180 ? uSize : 180;
+		for (DWORD i = 0; i < uDump && uPos + 3 < _countof(szHex); ++i)
+			uPos += _snwprintf_s(szHex + uPos, _countof(szHex) - uPos, _TRUNCATE, L"%02X", packet[i]);
+		LogLine(szHex);
+	}
+
+	void SendConnectionSettings()
+	{
+		BYTE payload[61];
+		memset(payload, 0, sizeof(payload));
+		WriteU32(payload, 4, 4);
+		WriteU32(payload, 8, 0x34);
+		WriteU32(payload, 12, 4);
+		WriteU32(payload, 16, 0x38);
+		WriteU32(payload, 20, 4);
+		WriteU32(payload, 24, 0x3C);
+		WriteU32(payload, 28, 2);
+		WriteU32(payload, 32, 0x3E);
+		WriteU32(payload, 36, 2);
+		const WORD uPort = thePrefs.GetPort() != 0 ? thePrefs.GetPort() : 19596;
+		memcpy(payload + 48, &uPort, 2);
+		memcpy(payload + 50, &uPort, 2);
+		WriteU32(payload, 56, 0x65);
+		SendPluginCall(5, payload, sizeof(payload));
+	}
+
+	void SendShowDialog()
+	{
+		BYTE payload[26];
+		memset(payload, 0, sizeof(payload));
+		WriteU32(payload, 0, 1);
+		WriteU32(payload, 4, 0x1C);
+		WriteU32(payload, 8, 1);
+		payload[12] = 1;
+		SendPluginCall(4, payload, sizeof(payload));
 	}
 
 	void WriteSearchStatusReply(BYTE *pPacket, DWORD uSize)
@@ -296,14 +377,43 @@ namespace
 			BYTE packet[8192];
 			memcpy(packet, g_pView, uSize);
 			const bool bOwnReply = g_bHaveReplyNonce && memcmp(packet + 4, g_lastReplyNonce, 16) == 0;
+			const bool bBitCometFirst = memcmp(packet + 0x18, kBitCometDaemon, 16) == 0;
+			const BYTE *pPeer = packet + 0x28;
+			const bool bUpnp = memcmp(pPeer, kUpnpDaemon, 16) == 0;
 			const DWORD uKind = ReadU32(packet, 0x50);
 			const DWORD uProc = ReadU32(packet, 0x5C);
-			const bool bRequest = !bOwnReply && (uKind == 4 || uProc == 6 || uProc == 1 || uProc == 2
-				|| uProc == 0 || uProc == 3 || uProc == 4 || uProc == 5 || uProc == 8
-				|| (uProc == 7 && uSize >= 141));
+			const bool bAckOfOurCall = g_bHaveCallToken && uKind == 4 && memcmp(packet + 0x40, g_lastCallToken, 16) == 0;
+			if (!bOwnReply && bBitCometFirst && !bUpnp && bAckOfOurCall) {
+				g_bHaveCallToken = false;
+				if (uProc == 5 && g_nHandshake < 2) {
+					g_nHandshake = 2;
+					SendShowDialog();
+					UnlockMap();
+					SignalPeer();
+					return;
+				} else if (uProc == 4) {
+					g_nHandshake = 3;
+				}
+				UnlockMap();
+				return;
+			}
+			const bool bWaitingForAck = g_bHaveCallToken && !bAckOfOurCall;
+			const bool bRequest = !bOwnReply && bBitCometFirst && !bUpnp && !bAckOfOurCall && !bWaitingForAck
+				&& (uKind == 3 || uKind == 4);
 			if (bRequest) {
 				HandlePacket(packet, uSize);
+				UnlockMap();
 				SignalPeer();
+				if (uProc == 0 && g_nHandshake == 0) {
+					g_nHandshake = 1;
+					::Sleep(20);
+					if (LockMap()) {
+						SendConnectionSettings();
+						UnlockMap();
+						SignalPeer();
+					}
+				}
+				return;
 			}
 		}
 		UnlockMap();
@@ -314,7 +424,7 @@ namespace
 		::CoInitializeEx(NULL, COINIT_MULTITHREADED);
 		while (::InterlockedCompareExchange(&g_bStop, 0, 0) == 0) {
 			HANDLE waits[2] = { g_hEventA, g_hEventB };
-			::WaitForMultipleObjects(2, waits, FALSE, 20);
+			::WaitForMultipleObjects(2, waits, FALSE, 5);
 			PollOnce();
 		}
 		::CoUninitialize();
@@ -441,10 +551,13 @@ void BitCometPluginIpc::HandleGuiSearch()
 	SSearchParams *pParams = new SSearchParams;
 	pParams->strExpression = strName;
 	pParams->strSearchTitle = strName;
-	pParams->eType = SearchTypeAutomatic;
-	if (uSize > 0) {
+	pParams->eType = SearchTypeEd2kGlobal;
+	if (uSize > 10) {
+		pParams->ullMinSize = uSize - 10;
+		pParams->ullMaxSize = uSize + 10;
+	} else if (uSize > 0) {
 		pParams->ullMinSize = uSize;
-		pParams->ullMaxSize = uSize;
+		pParams->ullMaxSize = uSize + 10;
 	}
 	CString strError;
 	if (theApp.emuledlg->searchwnd->m_pwndResults->StartSearchFromApi(pParams, strError))
